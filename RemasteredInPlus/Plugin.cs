@@ -37,6 +37,23 @@ namespace RemasteredInPlus
         public static ElevatorScreen elevatorScreen;
         public static CoreGameManager coreGamePrefab;
 
+        internal static bool trackingCoroutines = false;
+        internal static List<Coroutine> foundCoroutines = new List<Coroutine>();
+
+        public static void StartTrackingCoroutines()
+        {
+            foundCoroutines.Clear();
+            trackingCoroutines = true;
+        }
+
+        public static List<Coroutine> StopTrackingCoroutines()
+        {
+            List<Coroutine> newCoros = new List<Coroutine>(foundCoroutines);
+            trackingCoroutines = false;
+            foundCoroutines.Clear();
+            return newCoros;
+        }
+
         public Dictionary<string, SceneObject> sceneObj = new Dictionary<string, SceneObject>();
         void Awake()
         {
@@ -59,16 +76,18 @@ namespace RemasteredInPlus
             loader.SetSave(false); //no saving!
         }*/
 
-        void AddLevelAsset(string name)
+        SceneObject AddLevelAsset(string name, BaseGameManager manager)
         {
             string mapPath = Path.Combine(AssetLoader.GetModPath(this), "Maps");
             BinaryReader reader = new BinaryReader(File.OpenRead(Path.Combine(mapPath, name + ".bpl")));
             sceneObj.Add(name, LevelImporter.CreateSceneObject(BaldiLevel.Read(reader)));
-            sceneObj[name].manager = mainGameManager;
+            sceneObj[name].name = name + "StyleScene";
+            sceneObj[name].manager = manager;
             sceneObj[name].levelAsset.name = name + "LevelAsset";
             sceneObj[name].extraAsset.name = name + "ExtraAsset";
             Debug.Log("Clearing: " + sceneObj[name].levelAsset.lights.RemoveAll(x => x.color == new Color(0f, 0f, 0f, 0f)));
             reader.Close();
+            return sceneObj[name];
         }
 
         T CreateCharacterDuplicate<T>(T toClone) where T : NPC
@@ -420,6 +439,8 @@ namespace RemasteredInPlus
 
             assetMan.Add<Sprite>("BaldiMenuTalk", AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "Menus", "BaldiMenuTalk.png"));
             assetMan.Add<Sprite>("StyleClassic", AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "Menus", "StyleClassic.png"));
+            assetMan.Add<Sprite>("StyleDemo", AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "Menus", "StyleDemo.png"));
+            assetMan.Add<Sprite>("StylePlus", AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "Menus", "StylePlus.png"));
             assetMan.Add<Sprite>("StyleShut", AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "Menus", "StyleShut.png"));
             assetMan.Add<Sprite>("StyleWIP", AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "Menus", "StyleWIP.png"));
             assetMan.Add<Sprite>("StoryMode", AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "Menus", "StoryMode.png"));
@@ -449,6 +470,45 @@ namespace RemasteredInPlus
 
             assetMan.Add<SoundObject>("RattleSound", Resources.FindObjectsOfTypeAll<SoundObject>().First(x => x.name == "Doors_StandardLocked"));
             assetMan.Add<SoundObject>("NotYet", Resources.FindObjectsOfTypeAll<SoundObject>().First(x => x.name == "ErrorMaybe"));
+
+            PosterObject windowsHint = ScriptableObject.CreateInstance<PosterObject>();
+            windowsHint.name = "HNT_Windows";
+            windowsHint.baseTexture = AssetLoader.TextureFromMod(this, "Textures", "hnt_windows.png");
+            windowsHint.textData = new PosterTextData[]
+            {
+                new PosterTextData()
+                {
+                    alignment=TextAlignmentOptions.Center,
+                    color=Color.black,
+                    font=BaldiFonts.ComicSans12.FontAsset(),
+                    fontSize=(int)BaldiFonts.ComicSans12.FontSize(),
+                    position=new IntVector2(64,64),
+                    size=new IntVector2(128,160),
+                    style=FontStyles.Normal,
+                    textKey="PST_HNT_Windows"
+                }
+            };
+            LevelLoaderPlugin.Instance.posterAliases.Add(windowsHint.name, windowsHint);
+            LevelLoaderPlugin.Instance.posterAliases.Add("Chk_SoLong", ObjectCreators.CreatePosterObject(AssetLoader.TextureFromMod(this, "Textures", "chk_quit.png"), new PosterTextData[0]));
+            LevelLoaderPlugin.Instance.posterAliases.Add("TestPoster1", LevelLoaderPlugin.Instance.posterAliases["PHT_What"]);
+            PosterObject chkLore = ScriptableObject.CreateInstance<PosterObject>();
+            chkLore.name = "Chk_Lore";
+            chkLore.baseTexture = AssetFinder.FindOfTypeWithName<Texture2D>("chk_blank", true);
+            chkLore.textData = new PosterTextData[]
+            {
+                new PosterTextData()
+                {
+                    font=BaldiFonts.SmoothComicSans36.FontAsset(),
+                    fontSize=(int)BaldiFonts.SmoothComicSans36.FontSize(),
+                    size=new IntVector2(208,128),
+                    position=new IntVector2(24,72),
+                    alignment=TextAlignmentOptions.Top,
+                    style=FontStyles.Normal,
+                    color=Color.white,
+                    textKey="PST_CHK_Lore"
+                }
+            };
+            LevelLoaderPlugin.Instance.posterAliases.Add("Chk_Lore", chkLore);
 
             yield return "Creating Prefabs...";
             
@@ -565,6 +625,11 @@ namespace RemasteredInPlus
             classicSweep.AddMetaPrefab();
 
             ClassicBaldi classicBaldi = CreateCharacterDuplicateWithDifferentClass<Baldi, ClassicBaldi>((Baldi)MTM101BaldiDevAPI.npcMetadata.Get(Character.Baldi).value);
+
+            Cumulo classicCloudy = CreateCharacterDuplicate<Cumulo>((Cumulo)MTM101BaldiDevAPI.npcMetadata.Get(Character.Cumulo).value);
+            classicCloudy.ReflectionSetVariable("windSpeed", 8f);
+            classicCloudy.name = "ClassicCumulo";
+            classicCloudy.AddMetaPrefab();
 
             AnimationCurve slapCurve = new AnimationCurve();
             slapCurve.AddKey(new Keyframe()
@@ -696,6 +761,9 @@ namespace RemasteredInPlus
             giantGlobe.transform.localScale *= 3;
             giantGlobe.transform.localPosition += Vector3.down * 5f;
             giantGlobe.name = "Decor_Globe";
+            GameObject giantGlobeSign = GameObject.Instantiate<GameObject>(LevelLoaderPlugin.Instance.basicObjects["exitsign"], giantGlobeBase.transform);
+            giantGlobeSign.name = "Decor_ExitSign";
+            giantGlobeSign.transform.localPosition = new Vector3(0f, 10f, 0f);
 
             // create bbcr offsetted plants
             GameObject bbcrOffsetPlants = GameObject.Instantiate(AssetFinder.FindOfTypeWithName<GameObject>("Plant_Offset", true), MTM101BaldiDevAPI.prefabTransform);
@@ -1037,8 +1105,310 @@ namespace RemasteredInPlus
             classicWin.ReflectionSetVariable("sound", AssetFinder.FindOfTypeWithName<SoundObject>("Silence", true));
             GameObject.Destroy(classicWin.transform.Find("Canvas").Find("Text (TMP)").gameObject);
             mainGameManager.winScreen = classicWin;
+
+            ClassicDemoGameManager demoManager = GameObject.Instantiate<ClassicGameManager>(mainGameManager, MTM101BaldiDevAPI.prefabTransform).gameObject.SwapComponent<ClassicGameManager, ClassicDemoGameManager>();
+            demoManager.potItems = new WeightedItemObject[]
+            {
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Quarter).value,
+                    weight=25,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Bsoda).value,
+                    weight=20,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Boots).value,
+                    weight=10,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Scissors).value,
+                    weight=35,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.ZestyBar).value,
+                    weight=40,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.AlarmClock).value,
+                    weight=25,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.DetentionKey).value,
+                    weight=20,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.DoorLock).value,
+                    weight=25,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Wd40).value,
+                    weight=25,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Tape).value,
+                    weight=30,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Nametag).value,
+                    weight=20,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Apple).value,
+                    weight=1,
+                },
+            };
+            demoManager.name = "ClassicDemoGameManager";
+
+            ClassicPlusGameManager plusStyleManager = GameObject.Instantiate<ClassicDemoGameManager>(demoManager, MTM101BaldiDevAPI.prefabTransform).gameObject.SwapComponent<ClassicDemoGameManager, ClassicPlusGameManager>();
+            plusStyleManager.name = "ClassicPlusGameManager";
+            plusStyleManager.potItems = new WeightedItemObject[]
+            {
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Quarter).value,
+                    weight=25,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Bsoda).value,
+                    weight=5,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.DietBsoda).value,
+                    weight=15,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Boots).value,
+                    weight=10,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Scissors).value,
+                    weight=35,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.ZestyBar).value,
+                    weight=40,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.AlarmClock).value,
+                    weight=25,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.DetentionKey).value,
+                    weight=20,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.DoorLock).value,
+                    weight=25,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Wd40).value,
+                    weight=25,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Tape).value,
+                    weight=30,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.NanaPeel).value,
+                    weight=17,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.ReachExtender).value,
+                    weight=30,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.InvisibilityElixir).value,
+                    weight=5,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.Nametag).value,
+                    weight=20,
+                },
+                new WeightedItemObject()
+                {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.ChalkEraser).value,
+                    weight=20,
+                },
+            };
+            plusStyleManager.busPass = ItemMetaStorage.Instance.FindByEnum(Items.BusPass).value;
+            plusStyleManager.timeOutEventPre = RandomEventMetaStorage.Instance.Get(RandomEventType.TimeOut).value;
+
             yield return "Loading Level Assets...";
-            AddLevelAsset("classic");
+            AddLevelAsset("classic", mainGameManager);
+            SceneObject demoScene = AddLevelAsset("demo", demoManager);
+            demoScene.extraAsset.minEventGap = 45f;
+            demoScene.extraAsset.maxEventGap = 90f;
+            demoScene.extraAsset.initialEventGap = 10f;
+            demoScene.extraAsset.initialEventGap = 10f;
+            demoScene.levelAsset.events = new List<RandomEvent>()
+            {
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Snap).value,
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Flood).value,
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Fog).value,
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Gravity).value
+            };
+            demoScene.extraAsset.totalPotentialNpcsToSpawn = 4;
+            demoScene.extraAsset.potentialNpcs.AddRange(new WeightedNPC[]
+            {
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Beans).value,
+                    weight=100
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Bully).value,
+                    weight=75
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Prize).value,
+                    weight=75
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Chalkles).value,
+                    weight=100
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Crafters).value,
+                    weight=75
+                },
+                new WeightedNPC()
+                {
+                    selection = classicCloudy,
+                    weight=75
+                }
+            });
+
+            //SceneObject plusScene = AddLevelAsset("plus", demoManager);
+            BinaryReader reader = new BinaryReader(File.OpenRead(Path.Combine(AssetLoader.GetModPath(this), "Maps", "demo.bpl")));
+            BaldiLevel toModify = BaldiLevel.Read(reader);
+            toModify.minLightColor = new UnityColor(0f,0f,0f);
+            foreach (var item in toModify.rooms)
+            {
+                if ((item.name == "Classroom5") || (item.name == "Classroom3"))
+                {
+                    item.activity.type = "balloonbuster";
+                }
+                /*if ((item.name == "Classroom6"))
+                {
+                    item.activity.type = "matchmachine";
+                }*/
+                item.items.Clear(); // fix that one bug
+                foreach (var obj in item.basicObjects)
+                {
+                    if (obj.prefab == "bsodamachine")
+                    {
+                        obj.prefab = "dietbsodamachine";
+                    }
+                    if (item.type == "zestymachine")
+                    {
+                        obj.prefab = "crazymachine_zesty";
+                    }
+                }
+            }
+            RoomInfo plusHall = toModify.rooms.First(x => x.type == "hall");
+            List<BasicObjectInfo> infos = plusHall.basicObjects.Where(x => x.prefab == "locker").ToList();
+            System.Random rng = new System.Random(33);
+            for (int i = 0; i < 8; i++)
+            {
+                int chosenIndex = rng.Next(0, infos.Count);
+                BasicObjectInfo inf = infos[chosenIndex];
+                inf.prefab = "bluelocker";
+                infos.RemoveAt(chosenIndex);
+            }
+            sceneObj.Add("plus", LevelImporter.CreateSceneObject(toModify));
+            sceneObj["plus"].name = "plus" + "StyleScene";
+            sceneObj["plus"].manager = plusStyleManager;
+            sceneObj["plus"].levelAsset.name = "plus" + "LevelAsset";
+            sceneObj["plus"].extraAsset.name = "plus" + "ExtraAsset";
+            Debug.Log("Clearing: " + sceneObj["plus"].levelAsset.lights.RemoveAll(x => x.color == new Color(0f, 0f, 0f, 0f)));
+            reader.Close();
+
+            SceneObject plusScene = sceneObj["plus"];
+
+            plusScene.extraAsset.minEventGap = 45f;
+            plusScene.extraAsset.maxEventGap = 90f;
+            plusScene.extraAsset.initialEventGap = 10f;
+            plusScene.extraAsset.initialEventGap = 10f;
+            plusScene.levelAsset.events = new List<RandomEvent>()
+            {
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Snap).value,
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Flood).value,
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Fog).value,
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Gravity).value,
+                RandomEventMetaStorage.Instance.Get(RandomEventType.Party).value,
+                RandomEventMetaStorage.Instance.Get(RandomEventType.BalderDash).value
+            };
+            plusScene.extraAsset.totalPotentialNpcsToSpawn = 4;
+            plusScene.extraAsset.potentialNpcs.AddRange(new WeightedNPC[]
+            {
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Beans).value,
+                    weight=100
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Bully).value,
+                    weight=75
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Prize).value,
+                    weight=75
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Chalkles).value,
+                    weight=100
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.Crafters).value,
+                    weight=75
+                },
+                new WeightedNPC()
+                {
+                    selection = NPCMetaStorage.Instance.Get(Character.LookAt).value,
+                    weight=15
+                },
+                new WeightedNPC()
+                {
+                    selection = classicCloudy,
+                    weight=75
+                }
+            });
+
             yield return "Cleaning up...";
             Destroy(dummyObject);
             AddCodes();
@@ -1065,20 +1435,20 @@ namespace RemasteredInPlus
                 id = "demo",
                 name = "Men_DemoStyle",
                 desc = "Men_DemoStyleDesc",
-                isWIP = true,
-                hoverSprite = null,
-                sceneObject = null
+                isWIP = false,
+                hoverSprite = assetMan.Get<Sprite>("StyleDemo"),
+                sceneObject = sceneObj["demo"]
             });
             AddStyle(new ClassicStyleDefinition()
             {
                 id = "plus",
                 name = "Men_PlusStyle",
                 desc = "Men_PlusStyleDesc",
-                isWIP = true,
-                hoverSprite = null,
-                sceneObject = null
+                isWIP = false,
+                hoverSprite = assetMan.Get<Sprite>("StylePlus"),
+                sceneObject = sceneObj["plus"]
             });
-            AddStyle(new ClassicStyleDefinition()
+            /*AddStyle(new ClassicStyleDefinition()
             {
                 id = "modern",
                 name = "Men_ModernStyle",
@@ -1095,7 +1465,7 @@ namespace RemasteredInPlus
                 isWIP = true,
                 hoverSprite = null,
                 sceneObject = null
-            });
+            });*/
             yield return "Adding to MultiGame...";
             MultiGamePlugin.possibleGames.Add(new GameLauncherDefinition()
             {

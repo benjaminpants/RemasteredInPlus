@@ -135,6 +135,7 @@ namespace ClassicRemasteredDumper
 
         public static void Dump()
         {
+            bool dumpItemSpawns = false;
             Debug.Log("Performing dump...");
             DumperPlugin.GetAllAssets();
             SceneObject sceneToDump = Singleton<CoreGameManager>.Instance.sceneObject;
@@ -164,8 +165,26 @@ namespace ClassicRemasteredDumper
                     },
                     type = "reflex"
                 };
+                properties.name = room.name;
                 room.basicObjects.ForEach(x =>
                 {
+                    if (x.prefab == null) return;
+                    if (dumpItemSpawns)
+                    {
+                        for (int j = 0; j < x.prefab.childCount; j++)
+                        {
+                            if (x.prefab.GetChild(j).name.StartsWith("ItemSpawn"))
+                            {
+                                Vector3 position = x.rotation * x.prefab.GetChild(j).localPosition;
+                                position += x.position;
+                                properties.itemSpawns.Add(new ItemSpawnInfo()
+                                {
+                                    position = new UnityVector2(position.x, position.z),
+                                    weight = 100
+                                });
+                            }
+                        }
+                    }
                     if (prefabMap.ContainsKey(x.prefab))
                     {
                         properties.basicObjects.Add(new BasicObjectInfo()
@@ -223,6 +242,8 @@ namespace ClassicRemasteredDumper
                         position = (new Vector2(x.position.x, x.position.y)).ToData()
                     });
                 });
+                properties.minItemValue = room.itemValue;
+                properties.maxItemValue = room.itemValue;
                 level.rooms.Add(properties);
             }
             toDump.windows.ForEach(x =>
@@ -301,13 +322,17 @@ namespace ClassicRemasteredDumper
             // go through every room again to figure out where valid tiles are
             for (int i = 0; i < toDump.rooms.Count; i++)
             {
-                if (toDump.rooms[i].offLimits)
-                {
-                    Debug.Log("Room: " + i + " was marked offLimits... skipping.");
-                    continue;
-                }
                 // i fucking hate bbcr WHY IS THIS CALCULATED HERE
                 IntVector2[] ownedTiles = GetAllTilesBelongingToRoom(toDump, i);
+                if (toDump.rooms[i].offLimits)
+                {
+                    Debug.Log("Room: " + toDump.rooms[i].name + " was marked offLimits... marking all cells as secret");
+                    ownedTiles.Do(x =>
+                    {
+                        level.secretCells[x.x, x.z] = true;
+                    });
+                    continue;
+                }
                 Debug.Log(i + "owns " + ownedTiles.Length + " tiles.");
                 ownedTiles.Do(x =>
                 {

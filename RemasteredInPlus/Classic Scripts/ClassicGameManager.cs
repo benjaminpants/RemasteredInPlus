@@ -23,7 +23,8 @@ namespace RemasteredInPlus
         protected YCTP currentYCTP;
         public YCTP yctpPrefab;
         public ChallengeWin winScreen;
-
+        public bool secretAvailable = true;
+        public bool disableBaldiAnger = true;
 
         protected virtual void OpenNotebook()
         {
@@ -35,6 +36,11 @@ namespace RemasteredInPlus
             Singleton<CoreGameManager>.Instance.disablePause = true;
             Time.timeScale = 0f;
             AudioListener.pause = true;
+        }
+
+        public virtual void OnYCTPProblemAnswered(bool answeredCorrectly)
+        {
+
         }
 
 
@@ -77,6 +83,7 @@ namespace RemasteredInPlus
             Cell cell = null;
             while (cell == null)
             {
+                if (list.Count == 0) return;
                 int index = UnityEngine.Random.Range(0, list.Count);
                 if (list[index].position.z < 15)
                 {
@@ -120,7 +127,10 @@ namespace RemasteredInPlus
 
         public override void CollectNotebooks(int count)
         {
-            notebookAngerVal = 0;
+            if (disableBaldiAnger)
+            {
+                notebookAngerVal = 0;
+            }
             base.CollectNotebooks(count);
             //Singleton<CoreGameManager>.Instance.GetHud(0).UpdateNotebookText(0, foundNotebooks + "/" + Mathf.Max(ec.notebookTotal, foundNotebooks), count > 0);
         }
@@ -185,6 +195,7 @@ namespace RemasteredInPlus
     {
         public SoundObject[] audQuarter;
         public SoundObject allNotebooks;
+        public bool doesAllNotebooks = true;
 
         static FieldInfo _happyBaldiAudMan = AccessTools.Field(typeof(HappyBaldi), "audMan");
         public override void SpawnQuarter()
@@ -195,6 +206,15 @@ namespace RemasteredInPlus
             for (int i = 0; i < audQuarter.Length; i++)
             {
                 happyBaldAud.QueueAudio(audQuarter[i]);
+            }
+        }
+
+        public override void OnYCTPProblemAnswered(bool answeredCorrectly)
+        {
+            base.OnYCTPProblemAnswered(answeredCorrectly);
+            if (answeredCorrectly)
+            {
+                secretAvailable = false;
             }
         }
 
@@ -281,7 +301,10 @@ namespace RemasteredInPlus
 
         protected override void AllNotebooks()
         {
-            Singleton<CoreGameManager>.Instance.GetHud(0).BaldiTv.Speak(allNotebooks);
+            if (doesAllNotebooks)
+            {
+                Singleton<CoreGameManager>.Instance.GetHud(0).BaldiTv.Speak(allNotebooks);
+            }
             base.AllNotebooks();
         }
 

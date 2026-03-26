@@ -246,6 +246,7 @@ namespace RemasteredInPlus
             baldiAudMan.FlushQueue(true);
             if (submittedAnswer == correctAnswer)
             {
+                cbm.OnYCTPProblemAnswered(true);
                 if (!baldiGone)
                 {
                     baldiAudMan.QueueRandomAudio(audPraises);
@@ -254,6 +255,7 @@ namespace RemasteredInPlus
             }
             else
             {
+                cbm.OnYCTPProblemAnswered(false);
                 if ((!wrongAnswerSubmitted) && !baldiGone)
                 {
                     volumeAnimator.enabled = false; //bye bye
