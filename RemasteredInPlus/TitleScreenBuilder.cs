@@ -111,9 +111,12 @@ namespace RemasteredInPlus
             CreateLoadingBaldiHead(facesTransform, new Vector3(-288f, -288f, 0f), baldiHeads);
 
             ClassicLoadScreen classicLoad = canvas.gameObject.AddComponent<ClassicLoadScreen>();
-            classicLoad.theChosenOne = baldiHeads[17];
+            if (UnityEngine.Random.Range(0, 256) == 0)
+            {
+                classicLoad.theChosenOne = baldiHeads[17];
+                classicLoad.badli = RemasteredInPlusPlugin.assetMan.Get<Sprite>("BadliHead");
+            }
             classicLoad.faceAnchor = facesTransform.transform;
-            classicLoad.badli = RemasteredInPlusPlugin.assetMan.Get<Sprite>("BadliHead");
 
             TextMeshProUGUI loadText = UIHelpers.CreateText<TextMeshProUGUI>(BaldiFonts.ComicSans36, Singleton<LocalizationManager>.Instance.GetLocalizedText("Men_Load"), canvas.transform, Vector3.right * 0.5f);
             loadText.color = Color.green;
