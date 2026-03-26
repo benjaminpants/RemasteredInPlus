@@ -1,0 +1,22 @@
+{"items":[
+
+{"key":"Vfx_BAL_Doors","value":"You need to collect two notebooks before you can use these doors."},
+{"key":"Vfx_BAL_OhHi","value":"Oh, hi! Welcome to my schoolhouse!"},
+{"key":"Vfx_BAL_GetPrize1","value":"You did great! Come here and get your prize!"},
+{"key":"Vfx_BAL_GetPrize2","value":"a shiny quarter!"},
+{"key":"Vfx_BAL_GetPrize3","value":"Just click on it with the interact button to pick it up."},
+{"key":"Vfx_BAL_GetPrize4","value":"Then, when you find something you can use it on,"},
+{"key":"Vfx_BAL_GetPrize5","value":"Use the item button on the object with the quarter selected."},
+{"key":"Vfx_BAL_GetPrize6","value":"That's how you use items y'know!"},
+{"key":"Vfx_BAL_AllNotebooks1","value":"Congratulations! You found all seven notebooks!"},
+{"key":"Vfx_BAL_AllNotebooks2","value":"Now all you need to do is..."},
+{"key":"Vfx_BAL_AllNotebooks3","value":"Find a way out before I catch you!"},
+{"key":"Vfx_BAL_AllNotebooks4","value":"Hahahaaaaaa!"},
+{"key":"Vfx_BAL_Lecture1","value":"Hmmm, looks like you could use some help!"},
+{"key":"Vfx_BAL_Lecture2","value":"Let's see... Oh, I know!"},
+{"key":"Vfx_BAL_Lecture3","value":"In a subtraction problem, when the first number is smaller than the second number"},
+{"key":"Vfx_BAL_Lecture4","value":"the answer will be negative!"},
+{"key":"Vfx_BAL_Lecture5","value":"This will surely help you do better next time!"},
+{"key":"Vfx_BAL_Lecture6","value":"Now get on out there! I know you can get a better grade!"}
+
+]}

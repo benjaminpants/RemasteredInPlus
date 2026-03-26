@@ -1,0 +1,26 @@
+{"items":[
+
+{"key":"Vfx_BAL_Math_Intro1","value":"Now it's time for everybody's favorite subject..."},
+{"key":"Vfx_BAL_Math_Intro2","value":"MATH!"},
+{"key":"Vfx_BAL_Math_Intro3","value":"Answer the three questions - correctly - and you might get something special!"},
+{"key":"Vfx_BAL_YCTP_Info1","value":"Just type the correct answer into the empty box."},
+{"key":"Vfx_BAL_YCTP_Info2","value":"Press the \"OK\" button when you think you have the right answer!"},
+{"key":"Vfx_BAL_YCTP_Problem1","value":"Problem one."},
+{"key":"Vfx_BAL_YCTP_Problem2","value":"Problem two."},
+{"key":"Vfx_BAL_YCTP_Problem3","value":"Problem three!"},
+{"key":"Vfx_BAL_Math_Divided","value":"divided by"},
+{"key":"Vfx_BAL_Math_Equals","value":"equals?"},
+{"key":"Vfx_BAL_Math_Minus","value":"minus"},
+{"key":"Vfx_BAL_Math_Plus","value":"plus"},
+{"key":"Vfx_BAL_Math_Times","value":"times"},
+{"key":"YCTP_Solve1","value":"Solve Math Q1\n\n"},
+{"key":"YCTP_Solve2","value":"Solve Math Q2\n\n"},
+{"key":"YCTP_Solve3","value":"Solve Math Q3\n\n"},
+{"key":"YCTP_Victory1","value":"WOW! YOU EXIST!"},
+{"key":"YCTP_Fail1","value":"I HEAR EVERY DOOR YOU OPEN"},
+{"key":"YCTP_Fail2","value":"I GET ANGRIER FOR EVERY PROBLEM YOU GET WRONG"},
+{"key":"YCTP_Recover1","value":"That's more like it..."},
+{"key":"YCTP_Recover2","value":"Keep up the good work or see me after class..."},
+{"key":"YCTP_CompleteFail","value":"I HEAR MATH THAT BAD"}
+
+]}

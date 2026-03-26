@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>..\BBCRDepends\Assembly-CSharp.dll</HintPath>
+    </Reference>
+	<Reference Include="0Harmony">
+		<HintPath>..\Dependencies\0Harmony.dll</HintPath>
+	</Reference>
+	<Reference Include="AlmostEngine.Shared">
+		<HintPath>..\BBCRDepends\AlmostEngine.Shared.dll</HintPath>
+	</Reference>
+	<Reference Include="BepInEx">
+		<HintPath>..\Dependencies\BepInEx.dll</HintPath>
+	</Reference>
+	<Reference Include="BepInEx.Harmony">
+		<HintPath>..\Dependencies\BepInEx.Harmony.dll</HintPath>
+	</Reference>
+	<Reference Include="BepInEx.Preloader">
+		<HintPath>..\Dependencies\BepInEx.Preloader.dll</HintPath>
+	</Reference>
+	<Reference Include="PlusStudioLevelFormat">
+	  <HintPath>..\Dependencies\PlusStudioLevelFormat.dll</HintPath>
+	</Reference>
+	<Reference Include="UnityEngine">
+		<HintPath>..\BBCRDepends\UnityEngine.dll</HintPath>
+	</Reference>
+	<Reference Include="UnityEngine.AudioModule">
+		<HintPath>..\BBCRDepends\UnityEngine.AudioModule.dll</HintPath>
+	</Reference>
+	<Reference Include="UnityEngine.CoreModule">
+		<HintPath>..\BBCRDepends\UnityEngine.CoreModule.dll</HintPath>
+	</Reference>
+	<Reference Include="UnityEngine.InputLegacyModule">
+	  <HintPath>..\BBCRDepends\UnityEngine.InputLegacyModule.dll</HintPath>
+	</Reference>
+	<Reference Include="UnityEngine.UI">
+		<HintPath>..\BBCRDepends\UnityEngine.UI.dll</HintPath>
+	</Reference>
+	<Reference Include="UnityEngine.UIElementsModule">
+		<HintPath>..\BBCRDepends\UnityEngine.UIElementsModule.dll</HintPath>
+	</Reference>
+  </ItemGroup>
+
+</Project>
