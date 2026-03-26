@@ -166,17 +166,19 @@ namespace RemasteredInPlus
             });
             AddYCTPCode("11211994", (yctp) =>
             {
-                if (yctp.cbm.spoopMode)
-                {
-                    yctp.problemText.text = "when the placeholder chaos mode is UNAVAILABLE!!";
-                    return;
-                }
-                yctp.problemText.text = "Mom can we have chaos mode?\nChaos mode at home:";
-                NPC bald = yctp.cbm.Ec.npcsToSpawn.First(x => x.Character == Character.Baldi);
-                for (int i = 0; i < yctp.cbm.Ec.npcsToSpawn.Count; i++)
-                {
-                    yctp.cbm.Ec.npcsToSpawn[i] = bald;
-                }
+                // maybe add this later
+                //if (yctp.cbm.spoopMode)
+               // {
+                   //yctp.problemText.text = "EPILEPSY WARNING! HIGHLY UNSTABILITY!";
+                    //return;
+                //}
+                yctp.problemText.text = "EPILEPSY WARNING! HIGHLY UNSTABILITY!";
+                yctp.cbm.Ec.SpawnNPCs();
+               // NPC bald = yctp.cbm.Ec.npcsToSpawn.First(x => x.Character == Character.Baldi);
+                //for (int i = 0; i < yctp.cbm.Ec.npcsToSpawn.Count; i++)
+                //{
+                   // yctp.cbm.Ec.npcsToSpawn[i] = bald;
+                //}
 
             });
             AddYCTPCode("10241994", (yctp) =>
