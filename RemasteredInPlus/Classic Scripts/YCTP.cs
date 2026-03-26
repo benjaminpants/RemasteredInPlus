@@ -32,6 +32,11 @@ namespace RemasteredInPlus
         {
             "YCTP_Victory1"
         };
+        public string[] recoveryKeys = new string[]
+        {
+            "YCTP_Recover1",
+            "YCTP_Recover2"
+        };
         public string[] failKeys = new string[]
         {
             "YCTP_Fail1",
@@ -297,7 +302,7 @@ namespace RemasteredInPlus
                     }
                     else
                     {
-                        problemText.text = "Keep up the... wait a minute, there is no endless yet!";
+                        problemText.text = Singleton<LocalizationManager>.Instance.GetLocalizedText(victoryKeys[UnityEngine.Random.Range(0, recoveryKeys.Length)]);
                     }
                 }
                 ClearSubmission();
