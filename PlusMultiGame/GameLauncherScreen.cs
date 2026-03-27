@@ -135,6 +135,7 @@ namespace PlusMultiGame
         void AddCursor()
         {
             // todo: how to tackle?
+            gameObject.SetActive(false);
             CursorInitiator cri = gameObject.AddComponent<CursorInitiator>();
             cri.screenSize = canvasScaler.referenceResolution;
             cri.cursorPre = MultiGamePlugin.assetMan.Get<CursorController>("cursorController");
@@ -144,6 +145,7 @@ namespace PlusMultiGame
             gameObject.SetActive(true);
             cri.Inititate();
             CursorController.Instance.transform.SetAsLastSibling();
+            this.gameObject.AddComponent<AudioSource>().PlayOneShot(MultiGamePlugin.assetMan.Get<AudioClip>("BaldiLauncher"));
         }
 
         IEnumerator AddCursorWithDelay()
@@ -192,7 +194,6 @@ namespace PlusMultiGame
             //CreateIconForGame(MultiGamePlugin.possibleGames[0]).transform.localPosition = Vector3.left * 146f;
             //CreateIconForGame(MultiGamePlugin.possibleGames[0]).transform.localPosition = Vector3.right * 146f;
             StartCoroutine(AddCursorWithDelay());
-            this.gameObject.AddComponent<AudioSource>().PlayOneShot(MultiGamePlugin.assetMan.Get<AudioClip>("BaldiLauncher"));
         }
 
 
