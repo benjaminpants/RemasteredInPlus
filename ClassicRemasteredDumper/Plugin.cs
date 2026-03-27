@@ -54,6 +54,7 @@ namespace ClassicRemasteredDumper
             textureMap.Add(texes.First(x => x.name == "fence"), "Fence");
             textureMap.Add(texes.First(x => x.name == "Transparent"), "None");
             textureMap.Add(texes.First(x => x.name == "NonCanonConnor"), "Connor");
+            textureMap.Add(texes.First(x => x.name == "SaloonWall"), "SaloonWall");
 
             GameObject[] objects = Resources.FindObjectsOfTypeAll<GameObject>().Where(x => ((x.GetInstanceID() >= 0) && (x.transform.parent == null))).ToArray();
             AddPrefab("desk", objects.First(x => x.name == "Table_Test"));
@@ -85,6 +86,7 @@ namespace ClassicRemasteredDumper
             AddPrefab("desk", objects.First(x => x.name == "Chairs_Desk_Base"));
             AddPrefab("giantglobe", objects.First(x => x.name == "GiantGlobe"));
             AddPrefab("busbg", objects.First(x => x.name == "Bus"));
+            AddPrefab("bbcr_hatch", objects.First(x => x.name == "HatchTrigger"));
 
             itemMap.Add(Items.Quarter, "quarter");
             itemMap.Add(Items.DetentionKey, "keys");
@@ -115,6 +117,7 @@ namespace ClassicRemasteredDumper
             characterMap.Add(Character.Cumulo, "cloudy");
 
             lightsMap.Add("FluorescentLight", "fluorescent");
+            lightsMap.Add("HangingLight", "standardhanging");
             lightsMap.Add("", "null");
             lightsMap.Add("CordedHangingLight", "cordedhanging");
         }
@@ -128,18 +131,18 @@ namespace ClassicRemasteredDumper
             return "placeholder";
         }
 
-        static IntVector2[] GetAllTilesBelongingToRoom(LevelAsset asset, int roomId)
+        static IntVector2[] GetAllTilesBelongingToRoom(LevelDataContainer asset, int roomId)
         {
             return asset.tile.Where(x => x.roomId == roomId).Select(x => x.pos).ToArray();
         }
 
         public static void Dump()
         {
-            bool dumpItemSpawns = false;
+            bool dumpItemSpawns = true;
             Debug.Log("Performing dump...");
             DumperPlugin.GetAllAssets();
             SceneObject sceneToDump = Singleton<CoreGameManager>.Instance.sceneObject;
-            LevelAsset toDump = sceneToDump.levelAsset;
+            LevelDataContainer toDump = sceneToDump.levelContainer;
             BaldiLevel level = new BaldiLevel(new ByteVector2((byte)toDump.levelSize.x, (byte)toDump.levelSize.z));
             level.skybox = "daystandard";
             for (int i = 0; i < toDump.tile.Length; i++)

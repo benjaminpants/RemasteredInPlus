@@ -1,6 +1,9 @@
-﻿using System;
+﻿using HarmonyLib;
+using MTM101BaldAPI.Registers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using UnityEngine;
 
@@ -42,9 +45,22 @@ namespace RemasteredInPlus
             }
         }
 
+        public int bonusProblemsDone = 0;
+
+        static FieldInfo _notebook = AccessTools.Field(typeof(Activity), "notebook");
+
         public override void ActivityCompleted(bool correct, Activity activity)
         {
             base.ActivityCompleted(correct, activity);
+            if (activity.InBonusMode)
+            {
+                bonusProblemsDone++;
+                if (bonusProblemsDone >= 6)
+                {
+                    Notebook notebook = ((Notebook)_notebook.GetValue(activity));
+                    ec.CreateItem(activity.room, ItemMetaStorage.Instance.FindByEnum(Items.PortalPoster).value, new Vector2(notebook.transform.position.x, notebook.transform.position.z));
+                }
+            }
             if (problems == 1)
             {
                 foreach (Activity act in ec.activities)
@@ -103,6 +119,15 @@ namespace RemasteredInPlus
             ec.StartEventTimers();
             randomEventTimers.AddRange(RemasteredInPlusPlugin.StopTrackingCoroutines());
         }
+
+        public override void CallSpecialManagerFunction(int val, GameObject source)
+        {
+            if (val == 0)
+            {
+                secretAvailable = true;
+                LoadNextLevel();
+            }
+        }
     }
 
     public class ClassicPlusGameManager : ClassicDemoGameManager
@@ -112,7 +137,6 @@ namespace RemasteredInPlus
         public ItemObject busPass;
         protected override void ElevatorClosed(Elevator elevator, int elevatorsClosed)
         {
-            //base.ElevatorClosed(elevator, elevatorsClosed);
         }
 
         public override void Initialize()
@@ -154,10 +178,7 @@ namespace RemasteredInPlus
 
         public override void LoadNextLevel()
         {
-            if (Singleton<CoreGameManager>.Instance.GetPlayer(0).itm.Has(Items.BusPass))
-            {
-                secretAvailable = true;
-            }
+            secretAvailable = Singleton<CoreGameManager>.Instance.GetPlayer(0).itm.Has(Items.BusPass);
             base.LoadNextLevel();
         }
     }

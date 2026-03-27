@@ -795,6 +795,26 @@ namespace RemasteredInPlus
             busBus.AddComponent<MeshRenderer>().material = Resources.FindObjectsOfTypeAll<Material>().First(x => x.name == "Bus");
             busBus.transform.localScale = new Vector3(35f, 17.5f, 1f);
 
+            // create demo style hatch
+            GameObject demoHatch = new GameObject("HatchTrigger");
+            demoHatch.ConvertToPrefab(true);
+            CapsuleCollider hatchCollider = demoHatch.AddComponent<CapsuleCollider>();
+            hatchCollider.isTrigger = true;
+            hatchCollider.center = new Vector3(0f,5f,0f);
+            hatchCollider.direction = 1;
+            hatchCollider.height = 8f;
+            hatchCollider.radius = 3f;
+            SpecialManagerFunctionTrigger hatchFuncTrig = demoHatch.AddComponent<SpecialManagerFunctionTrigger>();
+            hatchFuncTrig.ReflectionSetVariable("triggerOnce", true);
+            hatchFuncTrig.ReflectionSetVariable("functionIndexVal", 0);
+            GameObject hatchDecor = new GameObject("Decor_Hatch");
+            hatchDecor.transform.SetParent(demoHatch.transform);
+            hatchDecor.transform.localPosition = Vector3.zero;
+            SpriteRenderer hatchRenderer = hatchDecor.AddComponent<SpriteRenderer>();
+            hatchRenderer.sprite = AssetLoader.SpriteFromMod(this, new Vector2(0.5f,0f), 20f, "Textures", "HatchSprite.png");
+            hatchRenderer.material = spriteBillboard;
+            hatchDecor.layer = LayerMask.NameToLayer("Billboard");
+
             // create corded light
             /*
             Sprite cordedCordSprite = AssetLoader.SpriteFromTexture2D(assetMan.Get<Texture2D>("CordSquare"), 256f);
@@ -1046,7 +1066,7 @@ namespace RemasteredInPlus
             Destroy(canvasTemplate.gameObject);
 
             yield return "Adding assets to Level Loader...";
-            LevelLoaderPlugin.Instance.roomTextureAliases.Add("connor", assetMan.Get<Texture2D>("NonCanonConnor"));
+            LevelLoaderPlugin.Instance.roomTextureAliases.Add("Connor", assetMan.Get<Texture2D>("NonCanonConnor"));
             WindowObject windowData = ObjectCreators.CreateWindowObject("ClassicWindow", assetMan.Get<Texture2D>("ClassicWindow"), assetMan.Get<Texture2D>("ClassicWindow_Broken"), assetMan.Get<Texture2D>("ClassicMask"));
             LevelLoaderPlugin.Instance.windowObjects.Add("classic", windowData);
             LevelLoaderPlugin.Instance.npcAliases.Add("classicplaytime", classicPlaytime);
@@ -1058,6 +1078,7 @@ namespace RemasteredInPlus
             LevelLoaderPlugin.Instance.exitDatas.Add("classicexit", new LoaderExitData() { prefab = classicExit, room = assetMan.Get<RoomAsset>("exitRoom") });
             LevelLoaderPlugin.Instance.basicObjects.Add("giantglobe", giantGlobeBase);
             LevelLoaderPlugin.Instance.basicObjects.Add("busbg", classicBus);
+            LevelLoaderPlugin.Instance.basicObjects.Add("bbcr_hatch", demoHatch);
             //PlusLevelLoaderPlugin.Instance.lightAliases.Add("cordlight", cordedLight.transform);
 
             // add classic cafeteria
@@ -1098,6 +1119,9 @@ namespace RemasteredInPlus
             classicWin.name = "ClassicWin";
             classicWin.transform.Find("Canvas").Find("Image").GetComponent<Image>().sprite = AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "WinClassic.png");
             classicWin.ReflectionSetVariable("sound", AssetFinder.FindOfTypeWithName<SoundObject>("Silence", true));
+            PlaceholderWinSpriteChange placeholderWin = classicWin.gameObject.AddComponent<PlaceholderWinSpriteChange>();
+            placeholderWin.spr = AssetLoader.SpriteFromMod(this, Vector2.one / 2f, 1f, "Textures", "WinClassicAndSecret.png");
+            placeholderWin.toSwitch = classicWin.transform.Find("Canvas").Find("Image").GetComponent<Image>();
             GameObject.Destroy(classicWin.transform.Find("Canvas").Find("Text (TMP)").gameObject);
             mainGameManager.winScreen = classicWin;
 
