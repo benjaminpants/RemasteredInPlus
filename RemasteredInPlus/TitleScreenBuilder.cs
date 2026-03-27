@@ -506,7 +506,7 @@ namespace RemasteredInPlus
             copyrightText.rectTransform.offsetMin = new Vector2(-230f, -12f);
             //copyrightText.transform.localPosition = new Vector3(0f -192f, 0f);
 
-            TextMeshProUGUI versionText = UIHelpers.CreateText<TextMeshProUGUI>(BaldiFonts.ComicSans12, "Reimplemented 0.2", canvas.transform, new Vector3(-198f, 156f, 0f), false);
+            TextMeshProUGUI versionText = UIHelpers.CreateText<TextMeshProUGUI>(BaldiFonts.ComicSans12, "Reimplemented 0.3", canvas.transform, new Vector3(-198f, 156f, 0f), false);
             versionText.color = new Color(0.502f, 0.502f, 0.502f, 1f);
             versionText.rectTransform.sizeDelta = new Vector2(80f, 50f);
             versionText.alignment = TextAlignmentOptions.TopLeft;
