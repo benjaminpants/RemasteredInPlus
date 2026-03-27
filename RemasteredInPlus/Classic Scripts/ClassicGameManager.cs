@@ -97,6 +97,17 @@ namespace RemasteredInPlus
             ec.CreateItem(cell.room, MTM101BaldiDevAPI.itemMetadata.FindByEnum(Items.Quarter).value, new Vector2(cell.FloorWorldPosition.x, cell.FloorWorldPosition.z));
         }
 
+        public override void Initialize()
+        {
+            base.Initialize();
+            RemasteredInPlusPlugin.ApplyPlayerMods(CoreGameManager.Instance.GetPlayer(0));
+        }
+
+        public virtual bool ShowYTPCounter()
+        {
+            return false;
+        }
+
         public override void BeginSpoopMode()
         {
             spoopMode = true;

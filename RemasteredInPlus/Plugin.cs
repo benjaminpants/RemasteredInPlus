@@ -22,6 +22,7 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 using static UnityEngine.UI.Image;
 using MTM101BaldAPI.Components.Animation;
+using MTM101BaldAPI.PlusExtensions;
 
 namespace RemasteredInPlus
 {
@@ -39,6 +40,15 @@ namespace RemasteredInPlus
 
         internal static bool trackingCoroutines = false;
         internal static List<Coroutine> foundCoroutines = new List<Coroutine>();
+
+        public static void ApplyPlayerMods(PlayerManager pm)
+        {
+            PlayerMovementStatModifier stat = pm.GetMovementStatModifier();
+            stat.baseStats["walkSpeed"] = 10f;
+            stat.baseStats["runSpeed"] = 16f;
+            pm.itm.defaultInventorySize = 3;
+            pm.itm.UpdateTargetInventorySize();
+        }
 
         public static void StartTrackingCoroutines()
         {
@@ -570,22 +580,7 @@ namespace RemasteredInPlus
 
             dummyExitSign.transform.localPosition = new Vector3(0f, 0f, 10f);*/
 
-            // create classic Player
-            CoreGameManager cgmPre = Resources.FindObjectsOfTypeAll<CoreGameManager>().First(x => x.GetInstanceID() >= 0);
-
-            PlayerManager classicPM = GameObject.Instantiate<PlayerManager>(cgmPre.playerPref, dummyObject.transform);
-            classicPM.gameObject.ConvertToPrefab(true);
-            classicPM.itm.defaultInventorySize = 3;
-            classicPM.plm.walkSpeed = 10f;
-            classicPM.plm.runSpeed = 16f;
-            classicPM.name = "ClassicPlayer";
-
-            CoreGameManager classicCGM = GameObject.Instantiate<CoreGameManager>(cgmPre, dummyObject.transform);
-            classicCGM.gameObject.ConvertToPrefab(true);
-            classicCGM.transform.name = "ClassicCoreGameManager";
-            classicCGM.playerPref = classicPM;
-            coreGamePrefab = classicCGM;
-
+            coreGamePrefab = Resources.FindObjectsOfTypeAll<CoreGameManager>().First(x => x.GetInstanceID() >= 0);
             // create classic characters
             Playtime classicPlaytime = CreateCharacterDuplicate((Playtime)MTM101BaldiDevAPI.npcMetadata.Get(Character.Playtime).value);
             classicPlaytime.ReflectionSetVariable("normSpeed", 15f);
@@ -1179,17 +1174,17 @@ namespace RemasteredInPlus
                 new WeightedItemObject()
                 {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.Quarter).value,
-                    weight=25,
+                    weight=20,
                 },
                 new WeightedItemObject()
                 {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.Bsoda).value,
-                    weight=5,
+                    weight=14,
                 },
                 new WeightedItemObject()
                 {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.DietBsoda).value,
-                    weight=15,
+                    weight=17,
                 },
                 new WeightedItemObject()
                 {
@@ -1199,17 +1194,17 @@ namespace RemasteredInPlus
                 new WeightedItemObject()
                 {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.Scissors).value,
-                    weight=35,
+                    weight=10,
                 },
                 new WeightedItemObject()
                 {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.ZestyBar).value,
-                    weight=40,
+                    weight=30,
                 },
                 new WeightedItemObject()
                 {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.AlarmClock).value,
-                    weight=25,
+                    weight=20,
                 },
                 new WeightedItemObject()
                 {
@@ -1234,17 +1229,17 @@ namespace RemasteredInPlus
                 new WeightedItemObject()
                 {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.NanaPeel).value,
-                    weight=17,
-                },
-                new WeightedItemObject()
-                {
-                    selection=ItemMetaStorage.Instance.FindByEnum(Items.ReachExtender).value,
                     weight=30,
                 },
                 new WeightedItemObject()
                 {
+                    selection=ItemMetaStorage.Instance.FindByEnum(Items.ReachExtender).value,
+                    weight=32,
+                },
+                new WeightedItemObject()
+                {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.InvisibilityElixir).value,
-                    weight=5,
+                    weight=10,
                 },
                 new WeightedItemObject()
                 {
@@ -1254,11 +1249,14 @@ namespace RemasteredInPlus
                 new WeightedItemObject()
                 {
                     selection=ItemMetaStorage.Instance.FindByEnum(Items.ChalkEraser).value,
-                    weight=20,
+                    weight=25,
                 },
             };
             plusStyleManager.busPass = ItemMetaStorage.Instance.FindByEnum(Items.BusPass).value;
-            plusStyleManager.timeOutEventPre = RandomEventMetaStorage.Instance.Get(RandomEventType.TimeOut).value;
+            ClassicTimeOut classicTimeOut = GameObject.Instantiate<TimeOut>((TimeOut)RandomEventMetaStorage.Instance.Get(RandomEventType.TimeOut).value, MTM101BaldiDevAPI.prefabTransform).gameObject.SwapComponent<TimeOut, ClassicTimeOut>();
+            classicTimeOut.name = "ClassicTimeOut";
+            classicTimeOut.ReflectionSetVariable("baldiAngerRate", (float)classicTimeOut.ReflectionGetVariable("baldiAngerRate") * 2f);
+            plusStyleManager.timeOutEventPre = classicTimeOut;
 
             yield return "Loading Level Assets...";
             AddLevelAsset("classic", mainGameManager);
@@ -1315,24 +1313,23 @@ namespace RemasteredInPlus
             toModify.minLightColor = new UnityColor(0f,0f,0f);
             foreach (var item in toModify.rooms)
             {
-                if ((item.name == "Classroom5") || (item.name == "Classroom3"))
+                if ((item.name == "Classroom5") || (item.name == "Classroom3") || ((item.name == "Classroom6")))
                 {
                     item.activity.type = "balloonbuster";
                 }
-                /*if ((item.name == "Classroom6"))
-                {
-                    item.activity.type = "matchmachine";
-                }*/
                 item.items.Clear(); // fix that one bug
                 foreach (var obj in item.basicObjects)
                 {
-                    if (obj.prefab == "bsodamachine")
+                    if (obj.prefab == "bsodamachine" && (item.type != "classiccafe"))
                     {
                         obj.prefab = "dietbsodamachine";
                     }
-                    if (item.type == "zestymachine")
+                    if (item.type == "faculty")
                     {
-                        obj.prefab = "crazymachine_zesty";
+                        if (obj.prefab == "zestymachine")
+                        {
+                            obj.prefab = "crazymachine_zesty";
+                        }
                     }
                 }
             }
@@ -1369,7 +1366,7 @@ namespace RemasteredInPlus
                 RandomEventMetaStorage.Instance.Get(RandomEventType.Party).value,
                 RandomEventMetaStorage.Instance.Get(RandomEventType.BalderDash).value
             };
-            plusScene.extraAsset.totalPotentialNpcsToSpawn = 4;
+            plusScene.extraAsset.totalPotentialNpcsToSpawn = 5;
             plusScene.extraAsset.potentialNpcs.AddRange(new WeightedNPC[]
             {
                 new WeightedNPC()
@@ -1399,8 +1396,13 @@ namespace RemasteredInPlus
                 },
                 new WeightedNPC()
                 {
+                    selection = NPCMetaStorage.Instance.Get(Character.Pomp).value,
+                    weight=10
+                },
+                new WeightedNPC()
+                {
                     selection = NPCMetaStorage.Instance.Get(Character.LookAt).value,
-                    weight=15
+                    weight=99999
                 },
                 new WeightedNPC()
                 {

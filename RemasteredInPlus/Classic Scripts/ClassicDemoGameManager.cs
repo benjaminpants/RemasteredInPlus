@@ -20,6 +20,7 @@ namespace RemasteredInPlus
         public override void Initialize()
         {
             base.Initialize();
+            SpawnItems();
         }
 
         public virtual void SpawnItems()
@@ -92,7 +93,6 @@ namespace RemasteredInPlus
 
         public override void BeginSpoopMode()
         {
-            SpawnItems(); // tf?
             base.BeginSpoopMode();
         }
 
@@ -121,15 +121,23 @@ namespace RemasteredInPlus
             doesAllNotebooks = false;
             timeOutEvent = GameObject.Instantiate<RandomEvent>(timeOutEventPre);
             timeOutEvent.Initialize(ec, new System.Random());
+            PlayerManager pm = Singleton<CoreGameManager>.Instance.GetPlayer(0);
+            pm.itm.defaultInventorySize = 5;
+            pm.itm.UpdateTargetInventorySize();
         }
 
         public override void SpawnItems()
         {
             RoomController[] validRooms = ec.rooms.Where(x => x.maxItemValue >= 70 && (x.AvailableItemRespawnPoints > 0)).ToArray();
-            Debug.Log(validRooms.Length);
             RoomController chosenRoom = validRooms[UnityEngine.Random.Range(0, validRooms.Length)];
-            chosenRoom.currentItemValue = 0;
+            chosenRoom.maxItemValue = 0;
+            chosenRoom.minItemValue = 0;
             ec.RespawnItemInRoom(busPass, chosenRoom);
+            foreach (var item in ec.rooms)
+            {
+                item.maxItemValue *= 2;
+                item.minItemValue *= 2;
+            }
             base.SpawnItems();
         }
 

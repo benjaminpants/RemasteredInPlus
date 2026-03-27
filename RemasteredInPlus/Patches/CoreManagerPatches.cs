@@ -13,9 +13,10 @@ namespace RemasteredInPlus.Patches
     {
         static void Prefix(CoreGameManager __instance, int[] ___thoughtPoints, ref int points, int player, ref bool playAnimation, bool includeInLevelTotal, bool multiply)
         {
-            if (__instance.name.StartsWith("Classic"))
+            if (!BaseGameManager.Instance) return;
+            if (BaseGameManager.Instance is ClassicGameManagerBase)
             {
-                playAnimation = false;
+                playAnimation &= ((ClassicGameManagerBase)BaseGameManager.Instance).ShowYTPCounter();
             }
         }
     }
