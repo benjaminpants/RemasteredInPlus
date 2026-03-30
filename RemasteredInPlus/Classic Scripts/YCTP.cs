@@ -339,7 +339,7 @@ namespace RemasteredInPlus
                 }
             }
             // a little hacky but it works
-            if (cbm != null && (cbm.FoundNotebooks == 7))
+            if (cbm != null && (cbm.AllNotebooksFound))
             {
                 Singleton<MusicManager>.Instance.PlayMidi("Level_1_End", true);
             }

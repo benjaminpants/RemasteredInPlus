@@ -23,10 +23,14 @@ using UnityEngine.UI;
 using static UnityEngine.UI.Image;
 using MTM101BaldAPI.Components.Animation;
 using MTM101BaldAPI.PlusExtensions;
+using BepInEx.Bootstrap;
+using RemasteredInPlus.EditorSupport;
 
 namespace RemasteredInPlus
 {
     [BepInDependency("mtm101.rulerp.bbplus.baldidevapi")]
+    [BepInDependency("mtm101.rulerp.baldiplus.levelstudioloader", BepInDependency.DependencyFlags.HardDependency)]
+    [BepInDependency("mtm101.rulerp.baldiplus.levelstudio", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInPlugin("mtm101.rulerp.bbplus.remasteredinplus", "Classic Reimplemented", "0.0.0.0")]
     public class RemasteredInPlusPlugin : BaseUnityPlugin
     {
@@ -327,7 +331,7 @@ namespace RemasteredInPlus
 
         IEnumerator LoadStuff()
         {
-            yield return 9;
+            yield return 9 + (Chainloader.PluginInfos.ContainsKey("mtm101.rulerp.baldiplus.levelstudio") ? 1 : 0);
             yield return "Loading Textures/Audio/Midi...";
             GameObject dummyObject = new GameObject();
             dummyObject.SetActive(false);
@@ -562,6 +566,7 @@ namespace RemasteredInPlus
             elevatorAssetClone.name = "Exit";
             ((UnityEngine.Object)elevatorAssetClone).name = "Classic_Exit";
             assetMan.Add<RoomAsset>("exitRoom", elevatorAssetClone);
+            assetMan.Add<Elevator>("classicExitPre", classicExit);
             // add plants to classic exit prefab
             /*GameObject plantObj = new GameObject("Plants");
             plantObj.transform.SetParent(classicExit.transform, false);
@@ -706,13 +711,15 @@ namespace RemasteredInPlus
             classicBaldi.AddMetaPrefab();
 
             // create classic CafteriaRoomFunction
-            RoomFunctionContainer classicCafeRoom = GameObject.Instantiate<RoomFunctionContainer>(Resources.FindObjectsOfTypeAll<RoomFunctionContainer>().First(x => x.name == "CafeteriaRoomFunction"));
+            RoomFunctionContainer classicCafeRoom = GameObject.Instantiate<RoomFunctionContainer>(Resources.FindObjectsOfTypeAll<RoomFunctionContainer>().First(x => x.name == "CafeteriaRoomFunction"), MTM101BaldiDevAPI.prefabTransform);
             classicCafeRoom.name = "ClassicCafeteriaRoomFunction";
             classicCafeRoom.gameObject.ConvertToPrefab(false);
             classicCafeRoom.AddFunction(classicCafeRoom.gameObject.AddComponent<HackyClassicTallRoomFunction>());
             ((List<RoomFunction>)classicCafeRoom.ReflectionGetVariable("functions")).RemoveAll(x => x.GetType() == typeof(NanaPeelRoomFunction) || x.GetType() == typeof(SkyboxRoomFunction));
             Destroy(classicCafeRoom.GetComponent<NanaPeelRoomFunction>()); // remove nana peels
             Destroy(classicCafeRoom.GetComponent<SkyboxRoomFunction>()); // remove nana peels
+            Destroy(classicCafeRoom.transform.Find("Skybox_Lower").gameObject);
+            Destroy(classicCafeRoom.transform.Find("Skybox_Top").gameObject);
 
             // create humm prefab
             GameObject lightBuzzPrefab = new GameObject("LightBuzz");
@@ -1075,6 +1082,7 @@ namespace RemasteredInPlus
             LevelLoaderPlugin.Instance.npcAliases.Add("classicsweep", classicSweep);
             LevelLoaderPlugin.Instance.npcAliases.Add("classicbaldi", classicBaldi);
             LevelLoaderPlugin.Instance.doorPrefabs.Add("swingclassic", swingDoor);
+            LevelLoaderPlugin.Instance.tileBasedObjectPrefabs.Add("swingclassic", swingDoor);
             LevelLoaderPlugin.Instance.exitDatas.Add("classicexit", new LoaderExitData() { prefab = classicExit, room = assetMan.Get<RoomAsset>("exitRoom") });
             LevelLoaderPlugin.Instance.basicObjects.Add("giantglobe", giantGlobeBase);
             LevelLoaderPlugin.Instance.basicObjects.Add("busbg", classicBus);
@@ -1505,6 +1513,9 @@ namespace RemasteredInPlus
                 },
                 titleHandler = typeof(ClassicTitleHandler),
             });
+            if (!Chainloader.PluginInfos.ContainsKey("mtm101.rulerp.baldiplus.levelstudio")) yield break;
+            yield return "Adding Studio Support...";
+            RemasteredStudioSupport.AddStudioSupport();
         }
     }
 }

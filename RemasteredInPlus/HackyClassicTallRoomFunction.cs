@@ -1,6 +1,8 @@
-﻿using System;
+﻿using HarmonyLib;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using UnityEngine;
 
@@ -8,6 +10,21 @@ namespace RemasteredInPlus
 {
     public class HackyClassicTallRoomFunction : RoomFunction
     {
+
+        static FieldInfo _door = AccessTools.Field(typeof(Elevator), "door");
+        public Cell[] GetOwnedLobbyCells(Elevator elv)
+        {
+            Door door = (Door)_door.GetValue(elv);
+            Cell rootCell = door.ec.CellFromPosition(door.position);
+            List<Direction> directions = door.direction.PerpendicularList();
+            return new Cell[]
+            {
+                rootCell,
+                door.ec.CellFromPosition(rootCell.position + directions[0].ToIntVector2()),
+                door.ec.CellFromPosition(rootCell.position + directions[1].ToIntVector2())
+            };
+        }
+
         // is this the best way of going about this? oh no absolutely not. but it does what i need it to and i literally do not give a shit
         public override void OnGenerationFinished()
         {
@@ -44,11 +61,11 @@ namespace RemasteredInPlus
                     {
                         calculatedTypeBin |= dir.ToBinary();
                     }
-                    if (room.ec.ElevatorManager.Elevators.Where(x => ((ReimplementedClassicExit)x).GetOwnedLobbyCells().Select(z => z.position).Contains(cell.position + dir.ToIntVector2())).Count() > 0)
+                    if (room.ec.ElevatorManager.Elevators.Where(x => GetOwnedLobbyCells(x).Select(z => z.position).Contains(cell.position + dir.ToIntVector2())).Count() > 0)
                     {
                         calculatedTypeBin |= dir.ToBinary();
                     }
-                    if (room.ec.ElevatorManager.Elevators.SelectMany(x => ((ReimplementedClassicExit)x).GetOwnedLobbyCells()).Contains(cell))
+                    if (room.ec.ElevatorManager.Elevators.SelectMany(x => GetOwnedLobbyCells(x)).Contains(cell))
                     {
                         cell.AddRenderer(CreateCellMesh(0, cell.FloorWorldPosition, exitMaterial));
                     }

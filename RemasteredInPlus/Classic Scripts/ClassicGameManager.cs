@@ -162,6 +162,7 @@ namespace RemasteredInPlus
         {
             foreach (Elevator elevator in ec.ElevatorManager.Elevators)
             {
+                if (!(elevator is ReimplementedClassicExit)) continue;
                 // dont call getOpposite because door direction is already opposite
                 ec.CellFromPosition(elevator.Door.position + elevator.Door.direction.ToIntVector2()).HideTile(false);
             }
@@ -324,7 +325,10 @@ namespace RemasteredInPlus
             base.BeginSpoopMode();
             Destroy(currentHappyBaldi.gameObject);
             ec.SpawnNPCs();
-            ec.ElevatorManager.SetAllElevators(ElevatorState.NoPower);
+            if (!allNotebooksFound)
+            {
+                ec.ElevatorManager.SetAllElevators(ElevatorState.NoPower);
+            }
             Singleton<MusicManager>.Instance.StopMidi();
         }
 
