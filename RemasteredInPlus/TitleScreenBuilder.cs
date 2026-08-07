@@ -573,10 +573,12 @@ namespace RemasteredInPlus
             });
 
             Singleton<MusicManager>.Instance.PlayMidi("titleFixed", false);
+            gameObject.SetActive(false);
             AudioManager audMan = gameObject.AddComponent<AudioManager>();
             audMan.audioDevice = gameObject.AddComponent<AudioSource>();
             audMan.useUnscaledPitch = true;
             audMan.positional = false;
+            gameObject.SetActive(true);
             StartCoroutine(WaitBeforePlaying(audMan));
         }
 

@@ -54,6 +54,12 @@ namespace RemasteredInPlus.EditorSupport
         {
             EditorInterfaceModes.AddToolToCategory(mode, "doors", new WindowTool("classic", DoSprite("window_classic")) { frameOverride = frameSprite });
             EditorInterfaceModes.InsertToolInCategory(mode, "doors", "door_swinging", new DoorTool("swingclassic", DoSprite("door_swingclassic")) { frameOverride = frameSprite });
+            EditorInterfaceModes.AddToolsToCategory(mode, "posters", new EditorTool[]
+            {
+                new PosterTool("HNT_Windows") { frameOverride = frameSprite},
+                new PosterTool("Chk_Lore") { frameOverride = frameSprite},
+                new PosterTool("Chk_SoLong") { frameOverride = frameSprite}
+            });
             if (mode.id != "rooms")
             {
                 mode.availableGameModes.Add("classic");

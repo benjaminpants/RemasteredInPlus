@@ -375,6 +375,7 @@ namespace RemasteredInPlus
 
 
             // create baldi soundobjects
+            // TODO: make the lengths of these match 1:1 with their BBCR counterparts!
             Color baldiColor = Color.green;
             assetMan.Add<SoundObject>("baldiyctpIntro1",ObjectCreators.CreateSoundObject(AssetLoader.AudioClipFromMod(this, "Voicelines", "Baldi", "BAL_Math_Intro1.wav"), "Vfx_BAL_Math_Intro1", SoundType.Voice, baldiColor));
             assetMan.Add<SoundObject>("baldiyctpIntro2", ObjectCreators.CreateSoundObject(AssetLoader.AudioClipFromMod(this, "Voicelines", "Baldi", "BAL_Math_Intro2.wav"), "Vfx_BAL_Math_Intro2", SoundType.Voice, baldiColor));
@@ -395,6 +396,7 @@ namespace RemasteredInPlus
 
             assetMan.Add<SoundObject>("baldiNotebookDoors", ObjectCreators.CreateSoundObject(AssetLoader.AudioClipFromMod(this, "Voicelines", "Baldi", "BAL_Doors.wav"), "Vfx_BAL_Doors", SoundType.Voice, baldiColor));
             assetMan.Add<SoundObject>("baldiOhHi", ObjectCreators.CreateSoundObject(AssetLoader.AudioClipFromMod(this, "Voicelines", "Baldi", "BAL_OhHi.wav"), "Vfx_BAL_OhHi", SoundType.Voice, baldiColor));
+            assetMan.Add<SoundObject>("baldiOhHiDemo", ObjectCreators.CreateSoundObject(AssetLoader.AudioClipFromMod(this, "Voicelines", "Baldi", "BAL_WelcomeDemo.wav"), "Vfx_BAL_WelcomeDemo", SoundType.Voice, baldiColor));
 
             // quarter dialogue
             assetMan.Add<SoundObject>("baldiQuarter1", ObjectCreators.CreateSoundObject(AssetLoader.AudioClipFromMod(this, "Voicelines", "Baldi", "BAL_GetPrize1.wav"), "Vfx_BAL_GetPrize1", SoundType.Voice, baldiColor));
@@ -717,7 +719,7 @@ namespace RemasteredInPlus
             classicCafeRoom.AddFunction(classicCafeRoom.gameObject.AddComponent<HackyClassicTallRoomFunction>());
             ((List<RoomFunction>)classicCafeRoom.ReflectionGetVariable("functions")).RemoveAll(x => x.GetType() == typeof(NanaPeelRoomFunction) || x.GetType() == typeof(SkyboxRoomFunction));
             Destroy(classicCafeRoom.GetComponent<NanaPeelRoomFunction>()); // remove nana peels
-            Destroy(classicCafeRoom.GetComponent<SkyboxRoomFunction>()); // remove nana peels
+            Destroy(classicCafeRoom.GetComponent<SkyboxRoomFunction>()); // remove original skybox room function
             Destroy(classicCafeRoom.transform.Find("Skybox_Lower").gameObject);
             Destroy(classicCafeRoom.transform.Find("Skybox_Top").gameObject);
 
@@ -754,6 +756,12 @@ namespace RemasteredInPlus
             quarterSpawn.transform.SetParent(classicHappyBaldi.transform);
             classicHappyBaldi.ReflectionSetVariable("audIntro",assetMan.Get<SoundObject>("baldiOhHi"));
             quarterSpawn.transform.localPosition = new Vector3(1f, 5f, 2f);
+
+            HappyBaldi demoHappyBaldi = GameObject.Instantiate<HappyBaldi>(classicHappyBaldi, dummyObject.transform);
+            demoHappyBaldi.gameObject.ConvertToPrefab(true);
+            demoHappyBaldi.name = "DemoHappyBaldi";
+            Destroy(demoHappyBaldi.GetComponent<Collider>()); // why is this still here
+            demoHappyBaldi.ReflectionSetVariable("audIntro", assetMan.Get<SoundObject>("baldiOhHiDemo"));
 
             // create giant globe
             GameObject giantGlobeBase = new GameObject();
@@ -1198,9 +1206,11 @@ namespace RemasteredInPlus
                 },
             };
             demoManager.name = "ClassicDemoGameManager";
+            demoManager.happyBaldiPre = demoHappyBaldi;
 
             ClassicPlusGameManager plusStyleManager = GameObject.Instantiate<ClassicDemoGameManager>(demoManager, MTM101BaldiDevAPI.prefabTransform).gameObject.SwapComponent<ClassicDemoGameManager, ClassicPlusGameManager>();
             plusStyleManager.name = "ClassicPlusGameManager";
+            plusStyleManager.happyBaldiPre = demoHappyBaldi;
             plusStyleManager.potItems = new WeightedItemObject[]
             {
                 new WeightedItemObject()
@@ -1348,6 +1358,19 @@ namespace RemasteredInPlus
                 if ((item.name == "Classroom5") || (item.name == "Classroom3") || ((item.name == "Classroom6")))
                 {
                     item.activity.type = "balloonbuster";
+                }
+                // update textures
+                switch (item.type)
+                {
+                    case "class":
+                        item.textureContainer = new TextureContainer("BlueCarpet", "WallWithMolding", "Ceiling");
+                        break;
+                    case "faculty":
+                        item.textureContainer = new TextureContainer("BlueCarpet", "SaloonWall", "Ceiling");
+                        break;
+                    case "office":
+                        item.textureContainer = new TextureContainer("BlueCarpet", "WallWithMolding", "Ceiling");
+                        break;
                 }
                 item.items.Clear(); // fix that one bug
                 foreach (var obj in item.basicObjects)
