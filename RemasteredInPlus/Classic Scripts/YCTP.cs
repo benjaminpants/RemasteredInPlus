@@ -66,6 +66,7 @@ namespace RemasteredInPlus
             baldiAnimator.LoadAnimations(animations);
             volumeAnimator.animator = baldiAnimator; // this is stupid but ok
             volumeAnimator.animations = talkAnims.ToArray();
+            volumeAnimator.audioSource = baldiAudMan.audioSourceManager.GetAudioSource(SoundType.Voice);
         }
 
         void SetIndicator(int problem, bool correct)
